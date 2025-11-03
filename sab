@@ -1,0 +1,157 @@
+-- STEALBRAINROT HUB v1.0 | LINKVERTISE KEY SYSTEM
+-- ID: 1435265 | Backup Key: Cz53mV2Jkldw
+
+local LINK_ID = "1435265"
+local DEST_URL = "https://pastebin.com/raw/YOUR_KEY_PASTEBIN_HERE"  -- UPDATE THIS!
+local DISCORD_WEBHOOK = "PASTE_YOUR_DISCORD_WEBHOOK_HERE"         -- UPDATE THIS!
+local BACKUP_KEY = "Cz53mV2Jkldw"
+
+local HttpService = game:GetService("HttpService")
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+
+-- LOG TO DISCORD
+local function log(msg)
+    if DISCORD_WEBHOOK ~= "PASTE_YOUR_DISCORD_WEBHOOK_HERE" then
+        pcall(function()
+            syn.request({
+                Url = DISCORD_WEBHOOK,
+                Method = "POST",
+                Headers = {["Content-Type"] = "application/json"},
+                Body = HttpService:JSONEncode({content = msg})
+            })
+        end)
+    end
+end
+
+-- GENERATE DYNAMIC LINKVERTISE LINK
+local function getLink()
+    local ts = tostring(tick()):gsub("%.", "")
+    return "https://linkvertise.com/" .. LINK_ID .. "/T5UFT7cjZjsH?o=sharing&r=" .. ts
+end
+
+-- FETCH VALID KEYS FROM PASTEBIN
+local function getValidKeys()
+    local success, res = pcall(function()
+        return syn.request({Url = DEST_URL}).Body
+    end)
+    if success and res then
+        local ok, keys = pcall(HttpService.JSONDecode, HttpService, res)
+        if ok and type(keys) == "table" then
+            return keys
+        end
+    end
+    return {BACKUP_KEY}  -- fallback
+end
+
+-- VERIFY KEY
+local function isValid(key)
+    if key == BACKUP_KEY then return true end
+    for _, v in ipairs(getValidKeys()) do
+        if key == v then return true end
+    end
+    return false
+end
+
+-- GUI
+local function createGUI()
+    local sg = Instance.new("ScreenGui")
+    sg.Name = "StealBrainrotKey"
+    sg.Parent = player:WaitForChild("PlayerGui")
+
+    local frame = Instance.new("Frame", sg)
+    frame.Size = UDim2.new(0.45, 0, 0.5, 0)
+    frame.Position = UDim2.new(0.275, 0, 0.25, 0)
+    frame.BackgroundColor3 = Color3.fromRGB(22, 22, 30)
+    frame.BorderSizePixel = 0
+    local corner = Instance.new("UICorner", frame)
+    corner.CornerRadius = UDim.new(0, 12)
+
+    local title = Instance.new("TextLabel", frame)
+    title.Text = "STEALBRAINROT"
+    title.Size = UDim2.new(1, 0, 0.25, 0)
+    title.BackgroundTransparency = 1
+    title.TextColor3 = Color3.fromRGB(255, 50, 50)
+    title.Font = Enum.Font.GothamBlack
+    title.TextSize = 28
+    title.TextStrokeTransparency = 0.8
+
+    local sub = Instance.new("TextLabel", frame)
+    sub.Text = "Complete Linkvertise to unlock"
+    sub.Position = UDim2.new(0, 0, 0.22, 0)
+    sub.Size = UDim2.new(1, 0, 0.1, 0)
+    sub.BackgroundTransparency = 1
+    sub.TextColor3 = Color3.fromRGB(180, 180, 180)
+    sub.Font = Enum.Font.Gotham
+    sub.TextSize = 16
+
+    local getBtn = Instance.new("TextButton", frame)
+    getBtn.Text = "GET KEY"
+    getBtn.Position = UDim2.new(0.1, 0, 0.35, 0)
+    getBtn.Size = UDim2.new(0.8, 0, 0.14, 0)
+    getBtn.BackgroundColor3 = Color3.fromRGB(0, 170, 255)
+    getBtn.TextColor3 = Color3.new(1,1,1)
+    getBtn.Font = Enum.Font.GothamBold
+    getBtn.TextSize = 18
+    local c1 = Instance.new("UICorner", getBtn)
+    c1.CornerRadius = UDim.new(0, 8)
+    getBtn.MouseButton1Click:Connect(function()
+        local link = getLink()
+        setclipboard(link)
+        getBtn.Text = "COPIED!"
+        log("Link copied | " .. player.Name .. " | " .. link)
+        wait(1.5)
+        getBtn.Text = "GET KEY"
+    end)
+
+    local input = Instance.new("TextBox", frame)
+    input.PlaceholderText = "Paste key here..."
+    input.Position = UDim2.new(0.1, 0, 0.55, 0)
+    input.Size = UDim2.new(0.8, 0, 0.14, 0)
+    input.BackgroundColor3 = Color3.fromRGB(40, 40, 50)
+    input.TextColor3 = Color3.new(1,1,1)
+    input.Font = Enum.Font.Gotham
+    input.TextSize = 16
+    local c2 = Instance.new("UICorner", input)
+    c2.CornerRadius = UDim.new(0, 8)
+
+    local submit = Instance.new("TextButton", frame)
+    submit.Text = "UNLOCK"
+    submit.Position = UDim2.new(0.1, 0, 0.75, 0)
+    submit.Size = UDim2.new(0.8, 0, 0.14, 0)
+    submit.BackgroundColor3 = Color3.fromRGB(0, 255, 100)
+    submit.TextColor3 = Color3.new(1,1,1)
+    submit.Font = Enum.Font.GothamBold
+    submit.TextSize = 20
+    local c3 = Instance.new("UICorner", submit)
+    c3.CornerRadius = UDim.new(0, 8)
+
+    submit.MouseButton1Click:Connect(function()
+        local key = input.Text
+        if isValid(key) then
+            sg:Destroy()
+            log("HUB UNLOCKED | " .. player.Name .. " | Key: " .. key)
+            print("STEALBRAINROT ACTIVATED")
+
+            -- YOUR SCRIPTS HERE
+            loadstring(game:HttpGet("https://raw.githubusercontent.com/EdgeIY/infiniteyield/master/source"))()
+            -- Add more: fly, esp, speed, etc.
+
+        else
+            input.Text = ""
+            input.PlaceholderText = "Invalid Key!"
+            log("INVALID KEY | " .. player.Name .. " | Attempt: " .. key)
+        end
+    end)
+end
+
+-- LAUNCH
+spawn(createGUI)
+
+-- AUTO KICK AFTER 5 MIN
+spawn(function()
+    wait(300)
+    if player.PlayerGui:FindFirstChild("StealBrainrotKey") then
+        player:Kick("Time expired. Get a valid key.")
+    end
+end)
